@@ -103,13 +103,32 @@
 
         <div id="routeMetaBar" class="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2 text-slate-600"></div>
 
-        <!-- Target Exit Car Selector -->
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <div>
-            <label for="targetExitSelect" class="block text-xs font-semibold text-slate-600">도착역 내릴 출구 칸</label>
-            <span class="text-[10px] text-slate-400">먼 칸은 도보 페널티로 자동 제외</span>
+        <!-- Target Exit Car Selector + Transfer Exit Car + Elevator Preference -->
+        <div class="space-y-2 pt-0.5">
+          <div id="transferExitRow" class="hidden items-center justify-between gap-2">
+            <div>
+              <label id="transferExitLabel" for="transferExitSelect" class="block text-xs font-semibold text-indigo-700">환승역 내릴 칸</label>
+              <span class="text-[10px] text-slate-400">환승·하차 수단에 맞춰 자동 선택</span>
+            </div>
+            <select id="transferExitSelect" class="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-600"></select>
           </div>
-          <select id="targetExitSelect" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <label for="targetExitSelect" class="block text-xs font-semibold text-slate-600">도착역 내릴 출구 칸</label>
+              <span class="text-[10px] text-slate-400">먼 칸은 도보 페널티로 자동 제외</span>
+            </div>
+            <select id="targetExitSelect" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+            <div>
+              <span class="block text-xs font-semibold text-slate-700">환승·하차 이동 수단</span>
+              <span class="text-[10px] text-slate-400">어르신 등 계단·에스컬레이터 대신 엘베만 이용할 때</span>
+            </div>
+            <div class="inline-flex rounded-lg bg-white p-0.5 border border-slate-200 flex-shrink-0">
+              <button id="moveBasicBtn" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-md transition">에스컬·환승</button>
+              <button id="moveElevBtn" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-md transition">엘베 우선</button>
+            </div>
+          </div>
         </div>
 
         <!-- Time Slot Pills -->
@@ -166,7 +185,7 @@
 
       <!-- Algorithm Note -->
       <section class="bg-slate-100 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
-        <strong class="text-slate-700">계산 기준:</strong> 서울교통공사 기준 <strong>혼잡도 34%(약 54석)</strong> 이하에서는 탑승 즉시 착석 가능하며, 초과 시에는 역 성격(주거·업무·환승)에 따른 시간대별 승·하차 분리, 순유입(+승차-하차)에 의한 혼잡도 변화, 착석자 하차 비율 차등을 반영해 착석 확률을 계산합니다.
+        <strong class="text-slate-700">계산 기준:</strong> 서울교통공사 기준 <strong>혼잡도 34%(약 54석)</strong> 이하에서는 탑승 즉시 착석 가능하며, 초과 시에는 역 성격(주거·업무·환승)에 따른 시간대별 승·하차 분리, 순유입(+승차-하차)에 의한 혼잡도 변화, 착석자 하차 비율 차등을 반영해 착석 확률을 계산합니다. (주요 역 외 일반 역의 에스컬레이터·엘리베이터 위치는 추정 모델 기준입니다.)
       </section>
     </main>
 
@@ -390,6 +409,7 @@
           "강남": [{ carNo: 2, type: "ESCALATOR" }, { carNo: 4, type: "TRANSFER" }, { carNo: 7, type: "ESCALATOR" }, { carNo: 9, type: "STAIRS" }],
           "교대": [{ carNo: 3, type: "TRANSFER" }, { carNo: 6, type: "TRANSFER" }, { carNo: 9, type: "ELEVATOR" }],
           "사당": [{ carNo: 2, type: "TRANSFER" }, { carNo: 5, type: "ESCALATOR" }, { carNo: 8, type: "TRANSFER" }],
+          "낙성대": [{ carNo: 2, type: "STAIRS" }, { carNo: 4, type: "STAIRS" }, { carNo: 6, type: "ELEVATOR" }, { carNo: 7, type: "STAIRS" }, { carNo: 8, type: "STAIRS" }],
           "신림": [{ carNo: 3, type: "TRANSFER" }, { carNo: 6, type: "ESCALATOR" }],
           "구로디지털단지": [{ carNo: 2, type: "ESCALATOR" }, { carNo: 6, type: "STAIRS" }, { carNo: 9, type: "ESCALATOR" }],
           "신도림": [{ carNo: 3, type: "TRANSFER" }, { carNo: 5, type: "ESCALATOR" }, { carNo: 8, type: "TRANSFER" }, { carNo: 10, type: "ELEVATOR" }],
@@ -921,11 +941,11 @@
           { name: "관악산", transfer: null, baseAlight: 2800 },
         ],
         facilityOverrides: {
-          "샛강": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }],
-          "대방": [{ carNo: 1, type: "TRANSFER" }, { carNo: 3, type: "ESCALATOR" }],
-          "보라매": [{ carNo: 2, type: "TRANSFER" }, { carNo: 3, type: "ESCALATOR" }],
-          "신림": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }],
-          "관악산": [{ carNo: 2, type: "ESCALATOR" }, { carNo: 3, type: "STAIRS" }],
+          "샛강": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }, { carNo: 3, type: "ELEVATOR" }],
+          "대방": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ELEVATOR" }, { carNo: 3, type: "ESCALATOR" }],
+          "보라매": [{ carNo: 1, type: "ELEVATOR" }, { carNo: 2, type: "TRANSFER" }, { carNo: 3, type: "ESCALATOR" }],
+          "신림": [{ carNo: 1, type: "TRANSFER" }, { carNo: 1, type: "ESCALATOR" }, { carNo: 3, type: "ELEVATOR" }],
+          "관악산": [{ carNo: 1, type: "ELEVATOR" }, { carNo: 2, type: "ESCALATOR" }, { carNo: 3, type: "STAIRS" }],
         },
         presets: [
           { label: "관악산 → 샛강", start: "관악산", end: "샛강", slot: "morning", express: false },
@@ -958,10 +978,10 @@
           { name: "북한산우이", transfer: null, baseAlight: 2300 },
         ],
         facilityOverrides: {
-          "신설동": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }],
-          "보문": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "TRANSFER" }],
-          "성신여대입구": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }],
-          "북한산우이": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "STAIRS" }],
+          "신설동": [{ carNo: 1, type: "TRANSFER" }, { carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
+          "보문": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "TRANSFER" }, { carNo: 2, type: "ELEVATOR" }],
+          "성신여대입구": [{ carNo: 1, type: "TRANSFER" }, { carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
+          "북한산우이": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
         },
         presets: [
           { label: "북한산우이 → 성신여대입구", start: "북한산우이", end: "성신여대입구", slot: "morning", express: false },
@@ -991,9 +1011,9 @@
           { name: "김포공항", transfer: "5·9·공항·서해", baseAlight: 8800 },
         ],
         facilityOverrides: {
-          "김포공항": [{ carNo: 1, type: "TRANSFER" }, { carNo: 2, type: "ESCALATOR" }],
-          "구래": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "STAIRS" }],
-          "풍무": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "STAIRS" }],
+          "김포공항": [{ carNo: 1, type: "TRANSFER" }, { carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
+          "구래": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
+          "풍무": [{ carNo: 1, type: "ESCALATOR" }, { carNo: 2, type: "ELEVATOR" }],
         },
         presets: [
           { label: "구래 → 김포공항", start: "구래", end: "김포공항", slot: "morning", express: false },
@@ -1189,6 +1209,8 @@
       selectedCarNo: 4,
       strategyMode: "auto", // "auto" | "seat" | "comfort"
       targetExitCar: null, // null or 1..totalCars
+      preferElevator: false,
+      transferExitOverrides: {},
       favorites: loadFavorites(),
       _activeLegLineId: "7호선",
     };
@@ -1213,27 +1235,82 @@
       return line.stations;
     }
 
-    function getTransferCarForStation(lineId, stationName) {
+    function getStationFacilitiesByName(lineId, stationName) {
       const line = LINES[lineId];
-      const overrides = line.facilityOverrides[stationName] || [];
-      const transferFac = overrides.find((f) => f.type === "TRANSFER");
+      const idx = Math.max(0, line.stations.findIndex((s) => s.name === stationName));
+      return getFacilitiesForStation(lineId, { name: stationName }, idx, line.totalCars);
+    }
+
+    function getTransferCarForStation(lineId, stationName, preferElevator = false) {
+      const line = LINES[lineId];
+      const facs = getStationFacilitiesByName(lineId, stationName);
+      if (preferElevator) {
+        const elevFac = facs.find((f) => f.type === "ELEVATOR");
+        if (elevFac) return elevFac.carNo;
+      }
+      const transferFac = facs.find((f) => f.type === "TRANSFER");
       if (transferFac) return transferFac.carNo;
-      const escFac = overrides.find((f) => f.type === "ESCALATOR");
+      const escFac = facs.find((f) => f.type === "ESCALATOR");
       if (escFac) return escFac.carNo;
       return Math.max(1, Math.ceil(line.totalCars / 2));
+    }
+
+    const LONG_TRANSFER_STATIONS = new Set([
+      "고속터미널", "노량진", "서울역", "왕십리", "홍대입구", "김포공항",
+      "동대문역사문화공원", "종로3가", "청량리", "공덕", "대곡"
+    ]);
+    const SHORT_TRANSFER_STATIONS = new Set([
+      "금정", "복정", "까치산", "오금", "동작", "모란",
+      "수서", "도곡", "신설동", "보문", "성신여대입구"
+    ]);
+
+    function getTransferBaseMinutes(stationName) {
+      if (LONG_TRANSFER_STATIONS.has(stationName)) return 6;
+      if (SHORT_TRANSFER_STATIONS.has(stationName)) return 2;
+      return 4;
+    }
+
+    function calcTransferMinutes(stationName, carNo, transferExitCar) {
+      const base = getTransferBaseMinutes(stationName);
+      const dist = transferExitCar ? Math.abs(carNo - transferExitCar) : 0;
+      return Math.round((base + dist * 0.3) * 10) / 10;
     }
 
     function getFacilitiesForStation(lineId, station, idx, totalCars) {
       const overrides = LINES[lineId].facilityOverrides;
       if (overrides[station.name]) {
-        return overrides[station.name];
+        const list = [...overrides[station.name]];
+        const usedCars = new Set(list.map((f) => f.carNo));
+
+        if (!list.some((f) => f.type === "ELEVATOR")) {
+          let elevCar = Math.min(totalCars, Math.max(1, ((idx * 3 + Math.ceil(totalCars / 2)) % totalCars) + 1));
+          while (usedCars.has(elevCar) && usedCars.size < totalCars) {
+            elevCar = (elevCar % totalCars) + 1;
+          }
+          list.push({ carNo: elevCar, type: "ELEVATOR" });
+        }
+        return list;
+      }
+      if (totalCars <= 3) {
+        const escCar = (idx % totalCars) + 1;
+        const elevCar = ((idx + 1) % totalCars) + 1;
+        return [
+          { carNo: escCar, type: "ESCALATOR" },
+          { carNo: elevCar, type: "ELEVATOR" },
+        ];
       }
       const span = Math.max(2, totalCars - 2);
       const escCar = ((idx * 2) % span) + 2;
-      const stairCar = ((idx * 3 + 1) % span) + 2;
+      let stairCar = ((idx * 3 + 1) % span) + 2;
+      if (stairCar === escCar) stairCar = Math.min(totalCars, escCar + 1);
+      let elevCar = ((idx * 5 + 2) % totalCars) + 1;
+      while ((elevCar === escCar || elevCar === stairCar) && totalCars >= 3) {
+        elevCar = (elevCar % totalCars) + 1;
+      }
       return [
         { carNo: escCar, type: "ESCALATOR" },
-        { carNo: stairCar === escCar ? Math.min(totalCars, escCar + 1) : stairCar, type: "STAIRS" },
+        { carNo: stairCar, type: "STAIRS" },
+        { carNo: elevCar, type: "ELEVATOR" },
       ];
     }
 
@@ -1618,8 +1695,14 @@
 
       const legs = routeLegs.map((leg, idx) => {
         const isLast = idx === routeLegs.length - 1;
-        const transferExitCar = isLast ? null : getTransferCarForStation(leg.lineId, leg.endStation);
-        const legTargetExit = isLast ? state.targetExitCar : transferExitCar;
+        const trKey = `${leg.lineId}|${leg.endStation}`;
+        const transferExitCar = isLast ? null : (state.transferExitOverrides[trKey] ?? getTransferCarForStation(leg.lineId, leg.endStation, state.preferElevator));
+        let legTargetExit = isLast ? state.targetExitCar : transferExitCar;
+        if (isLast && legTargetExit === null && state.preferElevator) {
+          const endFacs = getStationFacilitiesByName(leg.lineId, leg.endStation);
+          const elevFac = endFacs.find((f) => f.type === "ELEVATOR");
+          if (elevFac) legTargetExit = elevFac.carNo;
+        }
         const legCongestion = idx === 0
           ? state.congestionPct
           : Math.round(Math.min(185, Math.max(25, getDefaultCongestionFor(leg.lineId, leg.isExpress) * (0.5 + 0.5 * dayRatio))));
@@ -1634,6 +1717,9 @@
           strategyMode: state.strategyMode,
           targetExitCar: legTargetExit,
         });
+        const topCarNo = pred.recommendedCars[0] || 1;
+        const transferMins = isLast ? 0 : calcTransferMinutes(leg.endStation, topCarNo, transferExitCar);
+        const endFacilities = getStationFacilitiesByName(leg.lineId, leg.endStation);
         return {
           ...pred,
           lineId: leg.lineId,
@@ -1641,6 +1727,9 @@
           startStation: leg.startStation,
           endStation: leg.endStation,
           transferExitCar,
+          effectiveTargetExitCar: legTargetExit,
+          endFacilities,
+          transferMins,
           estimatedStartCongestion: legCongestion,
         };
       });
@@ -1929,6 +2018,31 @@
         group.appendChild(btn);
       });
 
+      const transferExitRow = document.getElementById("transferExitRow");
+      const transferExitSel = document.getElementById("transferExitSelect");
+      if (bundle && bundle.transferCount >= 1) {
+        const trLegIdx = state.activeLegIndex < bundle.legs.length - 1 ? state.activeLegIndex : 0;
+        const trLeg = bundle.legs[trLegIdx];
+        const trLine = LINES[trLeg.lineId];
+        const trFacs = getStationFacilitiesByName(trLeg.lineId, trLeg.endStation);
+        document.getElementById("transferExitLabel").textContent = `${trLeg.endStation}역 환승 내릴 칸`;
+        transferExitRow.classList.remove("hidden");
+        transferExitRow.classList.add("flex");
+        transferExitSel.innerHTML = "";
+        transferExitSel.dataset.trKey = `${trLeg.lineId}|${trLeg.endStation}`;
+        for (let c = 1; c <= trLine.totalCars; c++) {
+          const tags = trFacs.filter((f) => f.carNo === c).map((f) => FACILITY_LABELS[f.type] || f.type);
+          const opt = document.createElement("option");
+          opt.value = String(c);
+          opt.textContent = tags.length > 0 ? `${c}번 칸 (${tags.join("·")})` : `${c}번 칸`;
+          if (trLeg.transferExitCar === c) opt.selected = true;
+          transferExitSel.appendChild(opt);
+        }
+      } else {
+        transferExitRow.classList.add("hidden");
+        transferExitRow.classList.remove("flex");
+      }
+
       const finalLegLineId = bundle ? bundle.legs[bundle.legs.length - 1].lineId : state.endLineId;
       const exitLine = LINES[finalLegLineId];
       if (state.targetExitCar && state.targetExitCar > exitLine.totalCars) {
@@ -1941,14 +2055,24 @@
       anyOpt.textContent = "상관없음 (전체 칸)";
       if (state.targetExitCar === null) anyOpt.selected = true;
       exitSel.appendChild(anyOpt);
+      const finalEndName = bundle ? bundle.legs[bundle.legs.length - 1].endStation : state.endStation;
+      const endStIdx = Math.max(0, exitLine.stations.findIndex((s) => s.name === finalEndName));
+      const endFacs = getFacilitiesForStation(finalLegLineId, { name: finalEndName }, endStIdx, exitLine.totalCars);
       for (let c = 1; c <= exitLine.totalCars; c++) {
+        const tags = endFacs.filter((f) => f.carNo === c).map((f) => FACILITY_LABELS[f.type] || f.type);
         const opt = document.createElement("option");
         opt.value = String(c);
-        opt.textContent = `${c}번 칸 앞 출구`;
+        opt.textContent = tags.length > 0 ? `${c}번 칸 (${tags.join("·")})` : `${c}번 칸 앞 출구`;
         if (state.targetExitCar === c) opt.selected = true;
         exitSel.appendChild(opt);
       }
 
+      document.getElementById("moveBasicBtn").className = `px-2 py-1 text-[11px] font-semibold rounded-md transition ${
+        !state.preferElevator ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+      }`;
+      document.getElementById("moveElevBtn").className = `px-2 py-1 text-[11px] font-semibold rounded-md transition ${
+        state.preferElevator ? "bg-emerald-700 text-white" : "text-slate-600 hover:text-slate-900"
+      }`;
       document.getElementById("congestionSlider").value = state.congestionPct;
       document.getElementById("congestionValueLabel").textContent = `${state.congestionPct}%`;
       renderCongestionPresets();
@@ -1984,18 +2108,20 @@
 
       if (bundle.transferCount >= 1) {
         const totalStops = bundle.legs.reduce((s, l) => s + l.stopsCount, 0);
-        const totalMins = bundle.legs.reduce((s, l) => s + l.estMinutes, 0) + bundle.transferCount * 4;
+        const totalTransferMins = Math.round(bundle.legs.reduce((s, l) => s + (l.transferMins || 0), 0));
+        const totalMins = bundle.legs.reduce((s, l) => s + l.estMinutes, 0) + totalTransferMins;
         const transferNames = bundle.legs.slice(0, -1).map((l) => `${l.endStation}역`).join(" → ");
-        meta.innerHTML = `<span class="font-semibold text-indigo-700">${bundle.transferCount}회 환승 (${transferNames})</span><span>총 ${totalStops}정거장 · 약 ${totalMins}분</span>`;
+        meta.innerHTML = `<span class="font-semibold text-indigo-700">${bundle.transferCount}회 환승 (${transferNames})</span><span>총 ${totalStops}정거장 · 약 ${totalMins}분 <span class="text-[10px] text-indigo-600">(환승 ${totalTransferMins}분)</span></span>`;
 
         const legCardsHtml = bundle.legs.map((leg, idx) => {
           const top = leg.carResults.find((c) => c.carNo === leg.recommendedCars[0]);
+          const top2 = leg.carResults.find((c) => c.carNo === leg.recommendedCars[1]);
           const pct = Math.round(top.sitProb * 100);
           const isComfort = !leg.immediateSeat && leg.activeStrategy === "comfort";
           const isLast = idx === bundle.legs.length - 1;
           const badge = isLast
             ? (state.targetExitCar ? `출구 ${state.targetExitCar}칸` : "도착 구간")
-            : `환승 ${leg.transferExitCar}칸`;
+            : `${state.preferElevator ? "환승엘베" : "환승"} ${leg.transferExitCar}칸·${leg.transferMins}분`;
           return `
             <div class="rounded-xl bg-white/10 p-2.5 border border-white/15">
               <div class="flex items-center justify-between text-[10px] text-white/75 font-semibold">
@@ -2004,7 +2130,7 @@
               </div>
               <div class="text-[11px] text-white/95 truncate my-1">${leg.startStation} → ${leg.endStation} (${leg.stopsCount}역)</div>
               <div class="flex items-baseline justify-between">
-                <span class="text-base font-extrabold">${top.carNo}번 칸</span>
+                <span class="text-base font-extrabold">${top.carNo}번 칸${top2 ? `<span class="text-[10px] font-medium text-white/70 ml-1">(2순위 ${top2.carNo}칸)</span>` : ""}</span>
                 <span class="text-xs font-bold ${idx === 0 ? "text-amber-200" : "text-emerald-200"}">${isComfort ? `혼잡 ${top.avgCongestion}%` : `착석 ${pct}%`}</span>
               </div>
             </div>
@@ -2149,17 +2275,18 @@
 
       pred.carResults.forEach((car) => {
         const pct = Math.round(car.sitProb * 100);
-        const isRec = pred.recommendedCars.includes(car.carNo);
+        const recRank = pred.recommendedCars.indexOf(car.carNo);
+        const isRec = recRank !== -1;
         const isSelected = car.carNo === state.selectedCarNo;
+        const isLine9 = (state._activeLegLineId || state.startLineId) === "9호선";
 
-        const recClass = (state._activeLegLineId || state.startLineId) === "9호선"
-          ? "border-amber-600 bg-amber-50 text-slate-900"
-          : "border-lime-600 bg-lime-50 text-slate-900";
-        const badgeClass = isSelected
-          ? "bg-white/20 text-white"
-          : (state._activeLegLineId || state.startLineId) === "9호선"
-          ? "bg-amber-700 text-white"
-          : "bg-lime-700 text-white";
+        const recClass = recRank === 0
+          ? (isLine9 ? "border-amber-600 bg-amber-50 text-slate-900" : "border-emerald-600 bg-emerald-50 text-slate-900")
+          : "border-slate-300 bg-slate-50 text-slate-800";
+        const badgeClass = recRank === 0
+          ? (isLine9 ? "bg-amber-500 text-white" : "bg-emerald-500 text-white")
+          : (isSelected ? "bg-white/20 text-white" : "bg-slate-600 text-white");
+        const badgeText = recRank === 0 ? "1순위" : "2순위";
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -2174,11 +2301,15 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs font-extrabold">${car.carNo}칸</span>
-            ${isRec ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeClass}">추천</span>` : ""}
+            ${isRec ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeClass}">${badgeText}</span>` : ""}
           </div>
           <div class="text-base font-extrabold">${pct}%</div>
           <div class="text-[10px] ${isSelected ? "text-slate-300" : "text-slate-500"} truncate mt-0.5">
-            ${state.targetExitCar ? (car.carNo === state.targetExitCar ? "출구 바로앞" : `출구 ${Math.abs(car.carNo - state.targetExitCar)}칸`) : `평균 ${car.avgCongestion}%`}
+            ${(() => {
+              const facTags = (pred.endFacilities || []).filter((f) => f.carNo === car.carNo).map((f) => f.type === "ELEVATOR" ? "엘베" : f.type === "ESCALATOR" ? "에스컬" : f.type === "TRANSFER" ? "환승" : "계단");
+              if (facTags.length > 0) return facTags.join("·");
+              return pred.effectiveTargetExitCar ? (car.carNo === pred.effectiveTargetExitCar ? "출구 바로앞" : `출구 ${Math.abs(car.carNo - pred.effectiveTargetExitCar)}칸`) : `평균 ${car.avgCongestion}%`;
+            })()}
           </div>
         `;
         btn.addEventListener("click", () => {
@@ -2242,8 +2373,14 @@
             <span class="text-sm font-bold text-slate-900">${car.carNo}번 칸 분석</span>
             <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${car.hasSeatMerit ? `앉아서 ${car.remainingSeatedStops}정거장` : (car.expectedSitStopIndex ? "착석 실익 낮음" : car.expectedSitStation)}</span>
           </div>
-          <span class="text-xs font-bold text-slate-600">착석 ${pct}% · 평균혼잡 ${car.avgCongestion}%</span>
+          <span class="text-xs font-bold text-slate-600">착석 ${pct}% · 평균혼잡 ${car.avgCongestion}%${pred.transferExitCar ? ` · 환승도보 ${calcTransferMinutes(pred.endStation, car.carNo, pred.transferExitCar)}분` : ""}</span>
         </div>
+        ${(() => {
+          const endFacs = pred.endFacilities || [];
+          if (endFacs.length === 0) return "";
+          const summary = endFacs.map((f) => `${f.carNo}칸 ${FACILITY_LABELS[f.type] || f.type}`).join(" · ");
+          return `<div class="mb-2.5 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-[11px] text-emerald-900"><strong>${pred.endStation}역 하차·환승 시설:</strong> ${summary}</div>`;
+        })()}
         ${timelineHtml}
       `;
     }
@@ -2395,6 +2532,40 @@ function renderAll(autoSelectTop = true) {
       state.endStation = e.target.value;
       state.activeLegIndex = 0;
       renderAll();
+    });
+
+    function autoSelectExitCarByPreference() {
+      state.transferExitOverrides = {};
+      const bundle = computeTripPrediction();
+      const finalLeg = bundle.legs[bundle.legs.length - 1];
+      const facs = getStationFacilitiesByName(finalLeg.lineId, finalLeg.endStation);
+      if (state.preferElevator) {
+        const elev = facs.find((f) => f.type === "ELEVATOR");
+        state.targetExitCar = elev ? elev.carNo : null;
+      } else {
+        const escOrTr = facs.find((f) => f.type === "ESCALATOR") || facs.find((f) => f.type === "TRANSFER");
+        state.targetExitCar = escOrTr ? escOrTr.carNo : null;
+      }
+    }
+
+    document.getElementById("moveBasicBtn").addEventListener("click", () => {
+      state.preferElevator = false;
+      autoSelectExitCarByPreference();
+      renderAll();
+    });
+
+    document.getElementById("moveElevBtn").addEventListener("click", () => {
+      state.preferElevator = true;
+      autoSelectExitCarByPreference();
+      renderAll();
+    });
+
+    document.getElementById("transferExitSelect").addEventListener("change", (e) => {
+      const trKey = e.target.dataset.trKey;
+      if (trKey) {
+        state.transferExitOverrides[trKey] = Number(e.target.value);
+        renderAll();
+      }
     });
 
     document.getElementById("targetExitSelect").addEventListener("change", (e) => {
